@@ -1,0 +1,107 @@
+[
+  {
+    "id": "fwd_priority",
+    "desc": "Forwarding mux checks WB before MEM: the older value wins when both stages write the same register",
+    "file": "rv32i_core.sv",
+    "find": "    if (mem_fwd_ok && exmem_q.rd == idex_q.rs1)  fwd_a_sel = 2'd1;\n    else if (wb_we && memwb_q.rd == idex_q.rs1)  fwd_a_sel = 2'd2;",
+    "replace": "    if (wb_we && memwb_q.rd == idex_q.rs1)       fwd_a_sel = 2'd2;\n    else if (mem_fwd_ok && exmem_q.rd == idex_q.rs1) fwd_a_sel = 2'd1;"
+  },
+  {
+    "id": "no_load_use_interlock",
+    "desc": "Load-use hazard detection removed: the consumer reads a stale register value",
+    "file": "rv32i_core.sv",
+    "find": "  assign ld_use  = ifid_q.valid && ex_late &&",
+    "replace": "  assign ld_use  = 1'b0 && ifid_q.valid && ex_late &&"
+  },
+  {
+    "id": "stall_no_operand_recapture",
+    "desc": "Operands in EX are not re-captured while the pipe is frozen by a data-memory wait state",
+    "file": "rv32i_core.sv",
+    "find": "        idex_q.rs1_val <= fwd_a;\n        idex_q.rs2_val <= fwd_b;",
+    "replace": "        idex_q.rs1_val <= idex_q.rs1_val;\n        idex_q.rs2_val <= idex_q.rs2_val;"
+  },
+  {
+    "id": "x0_write_enable",
+    "desc": "Decoder keeps rd_we for rd = x0, so x0 results are forwarded to consumers",
+    "file": "rv32i_decode.sv",
+    "find": "    if (rd == 5'd0) ctrl.rd_we = 1'b0;",
+    "replace": ""
+  },
+  {
+    "id": "redirect_keeps_ifid",
+    "desc": "A mispredict flushes ID/EX but not IF/ID: one wrong-path instruction executes",
+    "file": "rv32i_core.sv",
+    "find": "      end else if (flush_trap || ex_redirect) begin\n        ifid_q.valid <= 1'b0;",
+    "replace": "      end else if (flush_trap) begin\n        ifid_q.valid <= 1'b0;"
+  },
+  {
+    "id": "trap_keeps_exmem",
+    "desc": "Trap does not squash the instruction in EX: a younger instruction commits after the trap",
+    "file": "rv32i_core.sv",
+    "find": "      end else if (flush_trap) begin\n        exmem_q.valid <= 1'b0;",
+    "replace": "      end else if (1'b0) begin\n        exmem_q.valid <= 1'b0;"
+  },
+  {
+    "id": "excepting_store_writes",
+    "desc": "A store that raises a misaligned exception still issues its memory write",
+    "file": "rv32i_core.sv",
+    "find": "  assign mem_dreq   = exmem_q.valid && !exmem_q.exc &&",
+    "replace": "  assign mem_dreq   = exmem_q.valid &&"
+  },
+  {
+    "id": "mret_no_mie_restore",
+    "desc": "MRET does not restore mstatus.MIE from MPIE",
+    "file": "rv32i_csr.sv",
+    "find": "      mie_q    <= mpie_q;\n      mpie_q   <= 1'b1;",
+    "replace": "      mpie_q   <= 1'b1;"
+  },
+  {
+    "id": "ro_csr_writable",
+    "desc": "Writes to read-only CSRs (mhartid, ...) are not flagged as illegal instructions",
+    "file": "rv32i_decode.sv",
+    "find": "            illegal = !csr_exists(csr) || (ctrl.csr_wr && (csr[11:10] == 2'b11));",
+    "replace": "            illegal = !csr_exists(csr);"
+  },
+  {
+    "id": "sra_is_logical",
+    "desc": "Arithmetic right shift implemented as a logical shift",
+    "file": "rv32i_alu.sv",
+    "find": "      ALU_SRA:  y = $unsigned($signed(a) >>> b[4:0]);",
+    "replace": "      ALU_SRA:  y = a >> b[4:0];"
+  },
+  {
+    "id": "lh_sign_bit",
+    "desc": "LH sign-extends from bit 7 instead of bit 15",
+    "file": "rv32i_core.sv",
+    "find": "      3'b001:  mem_load_val = {{16{ld_shifted[15]}}, ld_shifted[15:0]};  // LH",
+    "replace": "      3'b001:  mem_load_val = {{16{ld_shifted[7]}}, ld_shifted[15:0]};   // LH"
+  },
+  {
+    "id": "sh_ignores_offset",
+    "desc": "SH always writes byte lanes 0-1, ignoring address bit 1",
+    "file": "rv32i_core.sv",
+    "find": "      2'b01:   mem_bmask = 4'b0011 << mem_off;",
+    "replace": "      2'b01:   mem_bmask = 4'b0011;"
+  },
+  {
+    "id": "jalr_keeps_lsb",
+    "desc": "JALR does not clear bit 0 of the target address",
+    "file": "rv32i_core.sv",
+    "find": "  assign ex_target = idex_q.ctrl.is_jalr ? ((fwd_a + idex_q.ctrl.imm) & ~32'd1)",
+    "replace": "  assign ex_target = idex_q.ctrl.is_jalr ? (fwd_a + idex_q.ctrl.imm)"
+  },
+  {
+    "id": "no_rf_bypass",
+    "desc": "Register file write-before-read bypass removed (distance-3 RAW reads a stale value)",
+    "file": "rv32i_regfile.sv",
+    "find": "    else if (we && waddr == raddr1)    rdata1 = wdata;",
+    "replace": ""
+  },
+  {
+    "id": "bp_counter_wraps",
+    "desc": "Branch predictor counter wraps 11 -> 00 instead of saturating (performance-only bug)",
+    "file": "rv32i_bpu.sv",
+    "find": "          if (ctr_q[upd_idx] != 2'b11) ctr_q[upd_idx] <= ctr_q[upd_idx] + 2'd1;",
+    "replace": "          ctr_q[upd_idx] <= ctr_q[upd_idx] + 2'd1;"
+  }
+]
