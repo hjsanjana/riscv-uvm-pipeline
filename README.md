@@ -1,7 +1,7 @@
 # RV32I pipelined CPU + UVM verification environment
 
-[![ci](https://github.com/hjsanjana/riscv-pipeline-uvm/actions/workflows/ci.yml/badge.svg)](https://github.com/hjsanjana/riscv-pipeline-uvm/actions/workflows/ci.yml)
-[![mutation testing](https://github.com/hjsanjana/riscv-pipeline-uvm/actions/workflows/mutation.yml/badge.svg)](https://github.com/hjsanjana/riscv-pipeline-uvm/actions/workflows/mutation.yml)
+[![ci](https://github.com/hjsanjana/riscv-uvm-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/hjsanjana/riscv-uvm-pipeline/actions/workflows/ci.yml)
+[![mutation testing](https://github.com/hjsanjana/riscv-uvm-pipeline/actions/workflows/mutation.yml/badge.svg)](https://github.com/hjsanjana/riscv-uvm-pipeline/actions/workflows/mutation.yml)
 ![riscv-tests](https://img.shields.io/badge/riscv--tests-47%2F47-brightgreen)
 ![simulator](https://img.shields.io/badge/simulator-Verilator%205%20(open%20source)-blue)
 
